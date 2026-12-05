@@ -1,0 +1,21 @@
+#spring:
+#  data:
+#    mongodb:
+##      port: 0 # when flapdoodle using
+#      database: company
+
+logging:
+  level:
+    com:
+      github:
+        cloudyrock: DEBUG
+
+mongock:
+#  runner-type: "ApplicationRunner" # default
+  runner-type: "InitializingBean"
+  change-logs-scan-package:
+    - ru.otus.hw.mongock
+#  mongo-db:
+#    write-concern:
+#      journal: true
+#    read-concern: local
