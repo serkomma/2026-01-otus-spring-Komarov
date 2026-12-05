@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Книга</title>
+</head>
+<body>
+    <a href="/">На главную</a>
+    <div  th:object="${book}">
+        <h1 th:text="*{title}">Александр Пушкин</h1>
+        <h3 th:text="*{author.fullName}">Александр Пушкин</h3>
+        <h4 th:text="*{'Жанр: ' + genre.name}">Александр Пушкин</h4>
+        <h3>Комментарии:</h3>
+        <div th:each="comment : ${book.getComments()}" th:object="${comment}">
+            <p th:text="*{text}">Текст</p>
+        </div>
+    </div>
+</body>
+</html>
