@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Книги</title>
+</head>
+<body>
+    <a href="/">На главную</a>
+    <div th:each="book : ${books}" th:object="${book}">
+        <h1 th:text="*{title}">Название</h1>
+        <h3 th:text="*{author.getFullName()}">Александр Пушкин</h3>
+        <h3 th:text="*{'Жанр: ' + genre.getName()}">Жанр</h3>
+        <p><a href="book.html" th:href="@{/show(id=*{id})}">Show</a></p>
+        <p><a href="edit.html" th:href="@{/edit(id=*{id})}">Edit</a></p>
+        <form th:action="@{/delete(id=*{id})}" method="post">
+            <button type="submit" class="link-button">Удалить</button>
+        </form>
+    </div>
+    <p><a href="/authors">Все авторы</a></p>
+    <p><a href="/genres">Все жанры</a></p>
+</body>
+</html>

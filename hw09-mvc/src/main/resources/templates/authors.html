@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Авторы</title>
+</head>
+<body>
+    <a href="/">На главную</a>
+    <div th:each="author : ${authors}" th:object="${author}">
+        <h1 th:text="*{getFullName()}">Александр Пушкин</h1>
+    </div>
+</body>
+</html>
