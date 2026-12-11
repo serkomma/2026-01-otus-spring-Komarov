@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Книги</title>
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
+</head>
+<body>
+    <a href="/">На главную</a>
+    <button type="button" onclick="showAuthors()" >Все авторы</button>
+    <button type="button" onclick="showGenres()" >Все жанры</button>
+    <div id="div">
+    </div>
+
+
+    <script>
+        $(function () {
+            $.get('/api/book').done(function (books) {
+                books.forEach(function (book) {
+                    $('div').append(`
+                        <h1>${book.title}</h1>
+                        <h3>${book.author.fullName}</h3>
+                        <h3>${'Жанр: ' + book.genre.name}</h3>
+                        <button type="button" onclick="showBook('${book.id}')">Подробнее</button>
+                `)
+                })
+            })
+        })
+
+        function showAuthors() {
+            $.get('/api/authors').done(function (authors) {
+                const div = document.getElementById('div');
+                div.innerHTML = '';
+                authors.forEach(function (author) {
+                    $('div').append(`
+                        <h3>${author.fullName}</h3>
+                `)
+                })
+            })
+        }
+
+        function showGenres() {
+            $.get('/api/genres').done(function (genres) {
+                const div = document.getElementById('div');
+                div.innerHTML = '';
+                genres.forEach(function (genre) {
+                    $('div').append(`
+                        <h3>${genre.name}</h3>
+                `)
+                })
+            })
+        }
+
+        function showBook(id) {
+            $.get(`/api/book/${id}`).done(function (book) {
+                const div = document.getElementById('div');
+                div.innerHTML = '';
+                $('div').append(`
+                    <h1>${book.title}</h1>
+                    <h3>${book.author.fullName}</h3>
+                    <h3>${'Жанр: ' + book.genre.name}</h3>
+                    <button type="button" onclick="editBook('${book.id}')">Редактировать</button>
+                    <button type="button" onclick="deleteBook('${book.id}')">Удалить</button>
+                    <br>
+                    ${book.comments.map(comment => `- ${comment.text}`).join('<br>')}
+                `)
+            })
+        }
+
+        function editBook(id) {
+            const div = document.getElementById('div');
+            div.innerHTML = '';
+            $('div').append(`
+                <form id="edit-form" th:method="post">
+                    <h3>Book Info:</h3>
+
+                    <div class="row">
+                        <label for="title-input">Name:</label>
+                        <input id="title-input" name="nameInput" type="text" value="John Doe"/>
+                    </div>
+
+                    <div class="row">
+                        <label for="author-input">Автор:</label>
+                        <select name="authorInput" id="author-input" required>
+
+                        </select>
+                    </div>
+
+                    <div class="row">
+                        <label for="genre-input">Жанр:</label>
+                        <select name="genreInput" id="genre-input" required>
+
+                        </select>
+                    </div>
+
+                    <div class="row">
+                        <button type="submit" onclick="saveBook('${id}')">Save</button>
+                        <a href="/"><button type="button">Cancel</button></a>
+                    </div>
+                </form>
+            `)
+            $.get('/api/authors').done(function (authors) {
+                const select = document.getElementById('author-input');
+                authors.forEach(({id, fullName}) => {
+                    select.add(new Option(fullName, id));
+                });
+            })
+            $.get('/api/genres').done(function (genres) {
+                const select = document.getElementById('genre-input');
+                genres.forEach(({id, name}) => {
+                    select.add(new Option(name, id));
+                });
+            })
+        }
+
+        function saveBook(id) {
+            const titleInput = document.getElementById("title-input")
+            const authorInput = document.getElementById("author-input")
+            const genreInput = document.getElementById("genre-input")
+            const book = { title: titleInput.value, authorId: authorInput.value, genreId: genreInput.value }
+            fetch(`api/book/${id}`, {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(book)})
+                .then(rawResponse => rawResponse.json())
+        }
+        function deleteBook(id) {
+            fetch(`api/book/${id}`, {
+                method: 'DELETE',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                }
+            })
+            window.location.replace("/");
+        }
+    </script>
+</body>
+</html>
